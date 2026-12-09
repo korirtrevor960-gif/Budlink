@@ -1,10 +1,13 @@
 package com.budlink.app.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -12,11 +15,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.BatteryFull
-import androidx.compose.material.icons.rounded.BatteryUnknown
-import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BluetoothDisabled
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Headphones
@@ -42,6 +44,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.budlink.app.Device
 import com.budlink.app.UiState
@@ -57,46 +61,63 @@ fun DevicesScreen(
     onDisconnect: (Device) -> Unit,
     onFavourite: (Device) -> Unit,
     onRename: (Device, String) -> Unit,
-    onAdd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var renaming by remember { mutableStateOf<Device?>(null) }
+    val scheme = MaterialTheme.colorScheme
+    val active = state.devices.firstOrNull { it.connected }
 
-    Column(modifier.padding(horizontal = 16.dp)) {
-        Text("Devices", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(top = 16.dp, bottom = 12.dp))
-        when {
-            !granted -> Hero(
-                icon = { Icon(Icons.Rounded.Bluetooth, null, Modifier.size(40.dp)) },
-                title = "Allow nearby devices",
-                body = "BudLink needs this permission to find and connect to your earbuds.",
-                action = "Allow",
-                onAction = onAllow,
-            )
-            state.loaded && !state.bluetoothOn -> Hero(
-                icon = { Icon(Icons.Rounded.BluetoothDisabled, null, Modifier.size(40.dp)) },
-                title = "Bluetooth is off",
-                body = "Turn it on to see and connect your earbuds.",
-                action = "Turn on",
-                onAction = onTurnOn,
-            )
-            else -> {
-                if (state.devices.isEmpty() && state.loaded) {
-                    Hero(
-                        icon = { Icon(Icons.Rounded.Headphones, null, Modifier.size(40.dp)) },
-                        title = "No earbuds yet",
-                        body = "Tap Add device to pair your first pair.",
-                        action = null,
-                        onAction = {},
+    Box(modifier.fillMaxSize().blobs(scheme.secondaryContainer, scheme.primaryContainer, scheme.secondary)) {
+        LazyColumn(
+            Modifier.fillMaxSize().padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(top = 24.dp, bottom = 120.dp),
+        ) {
+            item {
+                Column {
+                    Text("BudLink", style = MaterialTheme.typography.displaySmall)
+                    Text(
+                        "your earbuds, within reach",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = scheme.onSurfaceVariant,
                     )
                 }
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(bottom = 96.dp),
-                ) {
+            }
+            when {
+                !granted -> item {
+                    Notice(
+                        title = "Let BudLink find your earbuds",
+                        body = "Android asks for the Nearby devices permission before an app can see Bluetooth.",
+                        action = "Allow",
+                        onAction = onAllow,
+                    )
+                }
+                state.loaded && !state.bluetoothOn -> item {
+                    Notice(
+                        title = "Bluetooth is resting",
+                        body = "Switch it on to see and connect your earbuds.",
+                        action = "Turn on",
+                        onAction = onTurnOn,
+                        icon = Icons.Rounded.BluetoothDisabled,
+                    )
+                }
+                else -> {
+                    item { Hero(active) }
+                    if (state.devices.isEmpty() && state.loaded) {
+                        item {
+                            Text(
+                                "No earbuds paired yet. Tap Add device to begin.",
+                                style = MaterialTheme.typography.bodyLarge,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
                     items(state.devices, key = { it.address }) { device ->
                         DeviceCard(
                             device = device,
                             shizukuReady = shizukuReady,
+                            alt = state.devices.indexOf(device) % 2 == 1,
                             onToggle = { if (device.connected) onDisconnect(device) else onConnect(device) },
                             onFavourite = { onFavourite(device) },
                             onRename = { renaming = device },
@@ -111,7 +132,7 @@ fun DevicesScreen(
         var name by remember(device.address) { mutableStateOf(device.name) }
         AlertDialog(
             onDismissRequest = { renaming = null },
-            title = { Text("Rename device") },
+            title = { Text("Name these earbuds") },
             text = { OutlinedTextField(name, { name = it }, singleLine = true) },
             confirmButton = { TextButton(onClick = { onRename(device, name); renaming = null }) { Text("Save") } },
             dismissButton = { TextButton(onClick = { renaming = null }) { Text("Cancel") } },
@@ -123,31 +144,59 @@ fun DevicesScreen(
 fun AddDeviceButton(onClick: () -> Unit) {
     ExtendedFloatingActionButton(
         onClick = onClick,
+        containerColor = MaterialTheme.colorScheme.secondary,
+        contentColor = MaterialTheme.colorScheme.onSecondary,
+        shape = RoundedCornerShape(26.dp),
         icon = { Icon(Icons.Rounded.Add, null) },
         text = { Text("Add device") },
     )
 }
 
+/** The big picture at the top: headphones, with the live waveform when something is connected. */
 @Composable
-private fun Hero(
-    icon: @Composable () -> Unit,
+private fun Hero(active: Device?) {
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = CardShape,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+    ) {
+        Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            HeadphoneArt(playing = active != null, modifier = Modifier.fillMaxWidth().height(170.dp))
+            Spacer(Modifier.height(8.dp))
+            Text(
+                active?.name ?: "Nothing connected",
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            if (active != null) {
+                Spacer(Modifier.height(8.dp))
+                BatteryRow(active.battery)
+            } else {
+                Text("Connect a pair below to see its battery.", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Notice(
     title: String,
     body: String,
-    action: String?,
+    action: String,
     onAction: () -> Unit,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Rounded.Headphones,
 ) {
     Card(
-        Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        Modifier.fillMaxWidth(),
+        shape = CardShape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     ) {
         Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            icon()
-            Text(title, style = MaterialTheme.typography.titleLarge)
+            Icon(icon, null, Modifier.size(40.dp))
+            Text(title, style = MaterialTheme.typography.headlineSmall)
             Text(body, style = MaterialTheme.typography.bodyMedium)
-            if (action != null) {
-                Spacer(Modifier.height(4.dp))
-                Button(onClick = onAction) { Text(action) }
-            }
+            Spacer(Modifier.height(4.dp))
+            Button(onClick = onAction) { Text(action) }
         }
     }
 }
@@ -156,43 +205,49 @@ private fun Hero(
 private fun DeviceCard(
     device: Device,
     shizukuReady: Boolean,
+    alt: Boolean,
     onToggle: () -> Unit,
     onFavourite: () -> Unit,
     onRename: () -> Unit,
 ) {
-    val container = if (device.connected) MaterialTheme.colorScheme.primaryContainer
-    else MaterialTheme.colorScheme.surfaceContainerHigh
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = container)) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val scheme = MaterialTheme.colorScheme
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = if (alt) CardShapeAlt else CardShape,
+        colors = CardDefaults.cardColors(
+            containerColor = if (device.connected) scheme.primaryContainer else scheme.surfaceContainerHigh,
+        ),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Headphones, null, Modifier.size(36.dp))
-                Spacer(Modifier.width(16.dp))
+                Box(
+                    Modifier.size(48.dp).clip(CircleShape)
+                        .background(if (device.connected) scheme.primary else scheme.secondaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Rounded.Headphones, null,
+                        tint = if (device.connected) scheme.onPrimary else scheme.onSecondaryContainer,
+                    )
+                }
+                Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(device.name, style = MaterialTheme.typography.titleLarge, maxLines = 1)
                     Text(
-                        if (device.connected) "Connected" else "Not connected",
+                        if (device.connected) "Connected" else "Paired, not connected",
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
                 IconButton(onClick = onFavourite) {
-                    Icon(if (device.favourite) Icons.Rounded.Star else Icons.Rounded.StarBorder, "Favourite")
+                    Icon(
+                        if (device.favourite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                        "Favourite",
+                        tint = if (device.favourite) scheme.secondary else scheme.onSurfaceVariant,
+                    )
                 }
                 IconButton(onClick = onRename) { Icon(Icons.Rounded.Edit, "Rename") }
             }
-            if (device.connected) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        if (device.battery != null) Icons.Rounded.BatteryFull else Icons.Rounded.BatteryUnknown,
-                        null,
-                        Modifier.size(20.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        device.battery?.let { "$it%" } ?: "Battery not reported by these earbuds",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
+            if (device.connected) BatteryRow(device.battery)
             FilledTonalButton(onClick = onToggle, enabled = !device.busy, modifier = Modifier.fillMaxWidth()) {
                 if (device.busy) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)

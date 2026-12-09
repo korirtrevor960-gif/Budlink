@@ -3,7 +3,9 @@ package com.budlink.app.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -11,14 +13,16 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.budlink.app.shizuku.ShizukuBridge.Status
+
+const val APP_VERSION = "0.3.0"
 
 @Composable
 fun SettingsScreen(
@@ -30,13 +34,19 @@ fun SettingsScreen(
     onGetShizuku: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scheme = MaterialTheme.colorScheme
     Column(
-        modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        modifier.blobs(scheme.secondaryContainer, scheme.primaryContainer, scheme.secondary)
+            .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Settings", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(top = 16.dp))
+        Text("Settings", style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(top = 24.dp))
 
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = CardShape,
+            colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainerHigh),
+        ) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Turn on Bluetooth when I open BudLink", style = MaterialTheme.typography.titleMedium)
@@ -50,9 +60,13 @@ fun SettingsScreen(
             }
         }
 
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = CardShapeAlt,
+            colors = CardDefaults.cardColors(containerColor = scheme.secondaryContainer),
+        ) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("One-tap control (Shizuku)", style = MaterialTheme.typography.titleMedium)
+                Text("One-tap control (Shizuku)", style = MaterialTheme.typography.titleLarge)
                 Text(
                     when (shizuku) {
                         Status.READY -> "Ready. Connect, disconnect and Bluetooth on/off happen inside BudLink."
@@ -71,15 +85,48 @@ fun SettingsScreen(
             }
         }
 
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("About", style = MaterialTheme.typography.titleMedium)
-                Text("BudLink 0.2.0, free software under GPL-3.0.", style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    "The equalizer engine comes from Equalizer314 (bearinmind). The Shizuku approach is adapted from Bluetooth Bouncer (harvzor).",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
+        AboutCard()
+        Spacer(Modifier.height(100.dp))
+    }
+}
+
+@Composable
+private fun AboutCard() {
+    val scheme = MaterialTheme.colorScheme
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = CardShape,
+        colors = CardDefaults.cardColors(containerColor = scheme.primaryContainer),
+    ) {
+        Column(
+            Modifier.padding(24.dp).fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            HeadphoneArt(playing = true, modifier = Modifier.fillMaxWidth().height(120.dp))
+            Text("About BudLink", style = MaterialTheme.typography.headlineSmall, color = scheme.onPrimaryContainer)
+            Text(
+                "BudLink is a calm, simple home for your Bluetooth earbuds. Pair a new pair, see which are connected and how much battery they have, shape the sound with the equalizer, and keep it all one tap away from your home screen.",
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                color = scheme.onPrimaryContainer,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text("Created by", style = MaterialTheme.typography.labelLarge, color = scheme.onPrimaryContainer)
+            Text("Trevor Kipruto", style = MaterialTheme.typography.headlineSmall, color = scheme.onPrimaryContainer)
+            Spacer(Modifier.height(8.dp))
+            Text("Version $APP_VERSION", style = MaterialTheme.typography.bodyMedium, color = scheme.onPrimaryContainer)
+            Text(
+                "Free software under the GPL-3.0 licence.",
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onPrimaryContainer,
+            )
+            Text(
+                "The equalizer engine comes from Equalizer314 by bearinmind. The Shizuku approach is adapted from Bluetooth Bouncer by harvzor.",
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                color = scheme.onPrimaryContainer,
+            )
         }
     }
 }

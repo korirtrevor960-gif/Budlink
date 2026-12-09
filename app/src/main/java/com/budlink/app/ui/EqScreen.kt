@@ -6,6 +6,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -28,7 +29,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -55,14 +58,17 @@ fun EqScreen(
     onPreset: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scheme = MaterialTheme.colorScheme
     Column(
-        modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        modifier.blobs(scheme.secondaryContainer, scheme.primaryContainer, scheme.secondary)
+            .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Equalizer", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(top = 16.dp))
+        Text("Equalizer", style = MaterialTheme.typography.displaySmall, modifier = Modifier.padding(top = 24.dp))
 
         Card(
             Modifier.fillMaxWidth(),
+            shape = CardShape,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
         ) {
             Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -81,7 +87,11 @@ fun EqScreen(
             }
         }
 
-        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        Card(
+            Modifier.fillMaxWidth(),
+            shape = CardShapeAlt,
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        ) {
             EqCurve(
                 gains = state.gains,
                 active = state.enabled,
@@ -101,6 +111,7 @@ fun EqScreen(
             }
         }
         OutlinedButton(onClick = { onPreset("Flat") }) { Text("Reset to flat") }
+        Spacer(Modifier.height(100.dp))
 
         Text(
             "The equalizer changes all sound on your phone. Some apps block it, and it keeps a small notification while on.",
@@ -116,7 +127,14 @@ private fun EqCurve(
     onGain: (Int, Float) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val line = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+    val scheme = MaterialTheme.colorScheme
+    val line = if (active) scheme.secondary else scheme.outline
+    val brush: Brush = if (active) {
+        Brush.horizontalGradient(listOf(scheme.primary, scheme.secondary, scheme.tertiary))
+    } else {
+        SolidColor(scheme.outline)
+    }
+    val hole = scheme.surfaceContainerHigh
     val grid = MaterialTheme.colorScheme.outlineVariant
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val textMeasurer = rememberTextMeasurer()
@@ -177,11 +195,12 @@ private fun EqCurve(
             val y = dbToY(d.coerceIn(-EqEngine.MAX_DB, EqEngine.MAX_DB))
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
-        drawPath(path, line, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(path, brush, style = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
 
         gains.forEachIndexed { i, g ->
             val x = EqEngine.freqToFraction(EqEngine.FREQS[i]) * w
-            drawCircle(line, 7.dp.toPx(), Offset(x, dbToY(g)))
+            drawCircle(line, 9.dp.toPx(), Offset(x, dbToY(g)))
+            drawCircle(hole, 3.5.dp.toPx(), Offset(x, dbToY(g)))
             val label = textMeasurer.measure(LABELS[i], labelStyle)
             drawText(label, topLeft = Offset((x - label.size.width / 2f).coerceIn(0f, w - label.size.width), plotH + 4.dp.toPx()))
             if (g != 0f) {

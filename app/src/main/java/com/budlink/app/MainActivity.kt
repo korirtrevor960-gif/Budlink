@@ -17,13 +17,25 @@ import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -118,13 +130,7 @@ private fun App(vm: BluetoothViewModel = viewModel(), eqVm: EqViewModel = viewMo
         floatingActionButton = {
             if (tab == 0 && granted && state.bluetoothOn) AddDeviceButton { showPair = true }
         },
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Rounded.Headphones, null) }, label = { Text("Devices") })
-                NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Rounded.Equalizer, null) }, label = { Text("Equalizer") })
-                NavigationBarItem(tab == 2, { tab = 2 }, { Icon(Icons.Rounded.Settings, null) }, label = { Text("Settings") })
-            }
-        },
+        bottomBar = { FloatingNav(tab) { tab = it } },
     ) { padding ->
         val body = Modifier.padding(padding)
         when (tab) {
@@ -138,7 +144,6 @@ private fun App(vm: BluetoothViewModel = viewModel(), eqVm: EqViewModel = viewMo
                 onDisconnect = { vm.disconnect(it, ::openBluetoothSettings) },
                 onFavourite = vm::toggleFavourite,
                 onRename = { d, n -> vm.rename(d.address, n) },
-                onAdd = { showPair = true },
                 modifier = body,
             )
             1 -> EqScreen(
@@ -176,5 +181,45 @@ private fun App(vm: BluetoothViewModel = viewModel(), eqVm: EqViewModel = viewMo
             onPair = vm::pair,
             onDismiss = { vm.stopScan(); showPair = false },
         )
+    }
+}
+
+/** A pill-shaped bar that floats above the content; the selected tab opens up to show its name. */
+@Composable
+private fun FloatingNav(selected: Int, onSelect: (Int) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val tabs = listOf(
+        Icons.Rounded.Headphones to "Devices",
+        Icons.Rounded.Equalizer to "Equalizer",
+        Icons.Rounded.Settings to "Settings",
+    )
+    Surface(
+        modifier = Modifier.navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp).fillMaxWidth(),
+        shape = RoundedCornerShape(36.dp),
+        color = scheme.surfaceContainerHighest,
+        shadowElevation = 6.dp,
+    ) {
+        Row(
+            Modifier.padding(6.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            tabs.forEachIndexed { i, (icon, label) ->
+                val on = i == selected
+                Row(
+                    Modifier.clip(RoundedCornerShape(30.dp))
+                        .background(if (on) scheme.primary else Color.Transparent)
+                        .clickable { onSelect(i) }
+                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(icon, label, tint = if (on) scheme.onPrimary else scheme.onSurfaceVariant)
+                    if (on) {
+                        Spacer(Modifier.width(8.dp))
+                        Text(label, color = scheme.onPrimary, style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+        }
     }
 }
