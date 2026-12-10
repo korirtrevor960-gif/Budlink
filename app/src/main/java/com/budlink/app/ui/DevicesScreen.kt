@@ -24,6 +24,8 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -35,6 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,6 +52,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.budlink.app.Device
 import com.budlink.app.UiState
+import com.budlink.app.VolumeUi
+import kotlin.math.roundToInt
 
 @Composable
 fun DevicesScreen(
@@ -61,6 +66,8 @@ fun DevicesScreen(
     onDisconnect: (Device) -> Unit,
     onFavourite: (Device) -> Unit,
     onRename: (Device, String) -> Unit,
+    volume: VolumeUi,
+    onVolume: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var renaming by remember { mutableStateOf<Device?>(null) }
@@ -103,6 +110,7 @@ fun DevicesScreen(
                 }
                 else -> {
                     item { Hero(active) }
+                    item { VolumeCard(volume, onVolume) }
                     if (state.devices.isEmpty() && state.loaded) {
                         item {
                             Text(
@@ -173,6 +181,35 @@ private fun Hero(active: Device?) {
                 BatteryRow(active.battery)
             } else {
                 Text("Connect a pair below to see its battery.", style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun VolumeCard(volume: VolumeUi, onVolume: (Int) -> Unit) {
+    val percent = if (volume.max > 0) (volume.current * 100f / volume.max).roundToInt() else 0
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = CardShapeAlt,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    ) {
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Volume", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text("$percent%", style = MaterialTheme.typography.bodyMedium)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { onVolume(if (volume.current == 0) volume.max / 2 else 0) }) {
+                    Icon(if (volume.current == 0) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp, "Mute")
+                }
+                Slider(
+                    value = volume.current.toFloat(),
+                    onValueChange = { onVolume(it.roundToInt()) },
+                    valueRange = 0f..volume.max.coerceAtLeast(1).toFloat(),
+                    steps = (volume.max - 1).coerceAtLeast(0),
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }

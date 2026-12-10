@@ -4,6 +4,10 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// The CI build passes the permanent signing key through these environment variables.
+val keystorePath: String? = System.getenv("KEYSTORE_PATH")
+val runNumber: Int? = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
+
 android {
     namespace = "com.budlink.app"
     compileSdk = 35
@@ -12,8 +16,24 @@ android {
         applicationId = "com.budlink.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0"
+        // Every CI build gets a higher number, so Android accepts it as an update.
+        versionCode = if (runNumber != null) 100 + runNumber else 4
+        versionName = "0.4.0"
+    }
+    signingConfigs {
+        if (keystorePath != null && file(keystorePath).exists()) {
+            create("budlink") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        getByName("debug") {
+            signingConfigs.findByName("budlink")?.let { signingConfig = it }
+        }
     }
     buildFeatures {
         compose = true

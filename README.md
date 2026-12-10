@@ -2,7 +2,7 @@
 
 A simple Android home screen for your Bluetooth earbuds and headsets.
 
-## Features (0.3.0)
+## Features (0.4.0)
 - Paired audio devices with live connection status, custom names and a favourite
 - **Pair new devices inside the app** (scan, tap, pair)
 - **Battery level** when the earbuds report it (many cheap ones do not)
@@ -10,6 +10,7 @@ A simple Android home screen for your Bluetooth earbuds and headsets.
 - **Auto turn on Bluetooth** when you open the app
 - **One-tap connect and disconnect** with [Shizuku](https://shizuku.rikka.app/) (optional; without it BudLink opens Android's Bluetooth settings)
 - **Home screen widget**: connected earbuds, battery meter, connect/disconnect and EQ on/off buttons
+- **Volume slider** on the Devices screen, in step with the phone's volume buttons
 - Warm hand-made look with light and dark mode, a headphone-and-waveform icon and a four-segment battery meter
 - About page: BudLink is created by Trevor Kipruto
 
@@ -17,6 +18,9 @@ A simple Android home screen for your Bluetooth earbuds and headsets.
 - The equalizer affects all sound on the phone and some apps block it. It keeps a small notification while on.
 - Shizuku must be started again after each phone restart.
 - Requires Android 8.0 or newer (the equalizer needs Android 9+).
+
+## Updating without uninstalling
+Every build is signed with one permanent key (stored as GitHub secrets, never in the repo) and has a higher version number than the last, so a new APK installs over the old one and keeps your settings. The signing secrets are `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`. Keep a backup of the key file: if it is lost, updates can no longer install over existing copies.
 
 ## Get the APK
 Open the **Actions** tab, pick the latest successful **Build APK** run and download **BudLink-debug**. Unzip it and install the APK.

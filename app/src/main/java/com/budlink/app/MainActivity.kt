@@ -71,11 +71,16 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun App(vm: BluetoothViewModel = viewModel(), eqVm: EqViewModel = viewModel()) {
+private fun App(
+    vm: BluetoothViewModel = viewModel(),
+    eqVm: EqViewModel = viewModel(),
+    volumeVm: VolumeViewModel = viewModel(),
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val state by vm.state.collectAsStateWithLifecycle()
     val eq by eqVm.state.collectAsStateWithLifecycle()
+    val volume by volumeVm.state.collectAsStateWithLifecycle()
     val shizuku by ShizukuBridge.status.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
 
@@ -104,6 +109,7 @@ private fun App(vm: BluetoothViewModel = viewModel(), eqVm: EqViewModel = viewMo
         if (granted) vm.start()
         vm.setActive(true)
         ShizukuBridge.update()
+        volumeVm.refresh()
         onPauseOrDispose { vm.setActive(false) }
     }
 
@@ -145,6 +151,8 @@ private fun App(vm: BluetoothViewModel = viewModel(), eqVm: EqViewModel = viewMo
                 onDisconnect = { vm.disconnect(it, ::openBluetoothSettings) },
                 onFavourite = vm::toggleFavourite,
                 onRename = { d, n -> vm.rename(d.address, n) },
+                volume = volume,
+                onVolume = volumeVm::set,
                 modifier = body,
             )
             1 -> EqScreen(
