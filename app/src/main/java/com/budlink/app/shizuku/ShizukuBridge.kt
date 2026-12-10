@@ -68,6 +68,8 @@ object ShizukuBridge {
             else -> Status.NEEDS_PERMISSION
         }
         _status.value = state
+        appContext?.getSharedPreferences("widget", Context.MODE_PRIVATE)
+            ?.edit()?.putBoolean("shizuku_ready", state == Status.READY)?.apply()
         if (state == Status.READY && service == null) bind()
     }
 

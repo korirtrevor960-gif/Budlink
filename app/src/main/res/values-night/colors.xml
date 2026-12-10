@@ -1,0 +1,9 @@
+<resources>
+    <color name="widget_bg">#3A2F28</color>
+    <color name="widget_ink">#F6E9DC</color>
+    <color name="widget_wave">#F08C7C</color>
+    <color name="widget_primary">#A5D08A</color>
+    <color name="widget_on_primary">#1E3A12</color>
+    <color name="widget_secondary">#4A3D34</color>
+    <color name="widget_seg_empty">#55463B</color>
+</resources>

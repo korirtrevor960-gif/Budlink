@@ -69,6 +69,7 @@ class EqViewModel(app: Application) : AndroidViewModel(app) {
         } else {
             EqService.stop(ctx)
         }
+        com.budlink.app.widget.WidgetUpdater.refresh(ctx)
     }
 
     fun setGain(index: Int, db: Float) {

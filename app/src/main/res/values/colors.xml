@@ -1,3 +1,10 @@
 <resources>
     <color name="ic_launcher_background">#FDD9B5</color>
+    <color name="widget_bg">#FDD9B5</color>
+    <color name="widget_ink">#2A2623</color>
+    <color name="widget_wave">#D15040</color>
+    <color name="widget_primary">#5F8556</color>
+    <color name="widget_on_primary">#FFFFFF</color>
+    <color name="widget_secondary">#FFF1E3</color>
+    <color name="widget_seg_empty">#FFEFE0</color>
 </resources>

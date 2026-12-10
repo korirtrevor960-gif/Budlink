@@ -15,6 +15,7 @@ import androidx.core.content.IntentCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.budlink.app.shizuku.ShizukuBridge
+import com.budlink.app.widget.WidgetUpdater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -65,6 +66,7 @@ class BluetoothViewModel(app: Application) : AndroidViewModel(app) {
     private var started = false
     private var cleared = false
     private var pollJob: Job? = null
+    private var widgetKey = ""
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -143,6 +145,7 @@ class BluetoothViewModel(app: Application) : AndroidViewModel(app) {
                 val level = try { svc.batteryLevel(address) } catch (e: Exception) { -1 }
                 if (level in 0..100 && batteryCache[address] != level) {
                     batteryCache[address] = level
+                    BatteryStore.save(getApplication(), address, level)
                     changed = true
                 }
             }
@@ -181,6 +184,12 @@ class BluetoothViewModel(app: Application) : AndroidViewModel(app) {
                 scanning = if (on) it.scanning else false,
             )
         }
+        // Keep the home screen widget in step with what the app sees.
+        val key = devices.filter { it.connected }.joinToString { "${it.address}:${it.battery}" } + on
+        if (key != widgetKey) {
+            widgetKey = key
+            WidgetUpdater.refresh(getApplication())
+        }
     }
 
     /** Asks Android for the battery level. Many earbuds, especially cheap ones, never report it. */
@@ -190,7 +199,10 @@ class BluetoothViewModel(app: Application) : AndroidViewModel(app) {
         } catch (e: Throwable) {
             -1
         }
-        if (direct in 0..100) return direct
+        if (direct in 0..100) {
+            BatteryStore.save(getApplication(), device.address, direct)
+            return direct
+        }
         return batteryCache[device.address]
     }
 
