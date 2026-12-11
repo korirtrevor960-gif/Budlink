@@ -22,7 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.budlink.app.shizuku.ShizukuBridge.Status
 
-const val APP_VERSION = "0.3.0"
+const val APP_VERSION = "0.6.0"
 
 @Composable
 fun SettingsScreen(
@@ -36,7 +36,7 @@ fun SettingsScreen(
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(
-        modifier.blobs(scheme.secondaryContainer, scheme.primaryContainer, scheme.surfaceContainerLowest)
+        modifier
             .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -77,9 +77,9 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 when (shizuku) {
-                    Status.NEEDS_PERMISSION -> Button(onClick = onShizukuPermission) { Text("Give permission") }
-                    Status.NOT_RUNNING -> Button(onClick = onOpenShizukuApp) { Text("Open Shizuku") }
-                    Status.NOT_INSTALLED -> Button(onClick = onGetShizuku) { Text("Get Shizuku") }
+                    Status.NEEDS_PERMISSION -> Button(onClick = onShizukuPermission, border = filledOutline()) { Text("Give permission") }
+                    Status.NOT_RUNNING -> Button(onClick = onOpenShizukuApp, border = filledOutline()) { Text("Open Shizuku") }
+                    Status.NOT_INSTALLED -> Button(onClick = onGetShizuku, border = filledOutline()) { Text("Get Shizuku") }
                     Status.READY -> {}
                 }
             }

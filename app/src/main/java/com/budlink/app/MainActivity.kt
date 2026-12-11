@@ -1,5 +1,13 @@
 package com.budlink.app
 
+import com.budlink.app.ui.outline
+import com.budlink.app.ui.backdrop
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.border
+import androidx.activity.SystemBarStyle
 import android.Manifest
 import android.bluetooth.BluetoothAdapter
 import android.content.Intent
@@ -64,14 +72,28 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         ShizukuBridge.init(this)
-        setContent { BudLinkTheme { App() } }
+        val prefs = getSharedPreferences("ui", MODE_PRIVATE)
+        setContent {
+            var dark by remember { mutableStateOf(prefs.getBoolean("dark", true)) }
+            // Keep the status and navigation bar icons readable in the chosen mode.
+            DisposableEffect(dark) {
+                val clear = android.graphics.Color.TRANSPARENT
+                val bars = if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
+                enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+                onDispose {}
+            }
+            BudLinkTheme(dark) {
+                App(dark = dark, onDark = { dark = it; prefs.edit().putBoolean("dark", it).apply() })
+            }
+        }
     }
 }
 
 @Composable
 private fun App(
+    dark: Boolean,
+    onDark: (Boolean) -> Unit,
     vm: BluetoothViewModel = viewModel(),
     eqVm: EqViewModel = viewModel(),
     volumeVm: VolumeViewModel = viewModel(),
@@ -132,7 +154,11 @@ private fun App(
         }
     }
 
+    val scheme = MaterialTheme.colorScheme
     Scaffold(
+        modifier = Modifier.background(scheme.background).backdrop(scheme.onBackground, scheme.primary),
+        containerColor = Color.Transparent,
+        contentColor = scheme.onBackground,
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             if (tab == 0 && granted && state.bluetoothOn) AddDeviceButton { showPair = true }
@@ -153,6 +179,9 @@ private fun App(
                 onRename = { d, n -> vm.rename(d.address, n) },
                 volume = volume,
                 onVolume = volumeVm::set,
+                dark = dark,
+                onDark = onDark,
+                onNavigate = { tab = it },
                 modifier = body,
             )
             1 -> EqScreen(
@@ -193,7 +222,7 @@ private fun App(
     }
 }
 
-/** A pill-shaped bar that floats above the content; the selected tab opens up to show its name. */
+/** A floating bar with one outlined button per screen; the selected one is blue and underlined. */
 @Composable
 private fun FloatingNav(selected: Int, onSelect: (Int) -> Unit) {
     val scheme = MaterialTheme.colorScheme
@@ -203,30 +232,26 @@ private fun FloatingNav(selected: Int, onSelect: (Int) -> Unit) {
         Icons.Rounded.Settings to "Settings",
     )
     Surface(
-        modifier = Modifier.navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp).fillMaxWidth(),
-        shape = RoundedCornerShape(36.dp),
-        color = scheme.surfaceContainerHighest,
+        modifier = Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp).fillMaxWidth(),
+        shape = RoundedCornerShape(32.dp),
+        color = scheme.surfaceContainerHigh,
         shadowElevation = 6.dp,
     ) {
-        Row(
-            Modifier.padding(6.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Row(Modifier.padding(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             tabs.forEachIndexed { i, (icon, label) ->
                 val on = i == selected
-                Row(
-                    Modifier.clip(RoundedCornerShape(30.dp))
-                        .background(if (on) scheme.primary else Color.Transparent)
+                val tint = if (on) scheme.primary else scheme.onSurface
+                val shape = RoundedCornerShape(24.dp)
+                Column(
+                    Modifier.weight(1f).clip(shape).border(outline(), shape)
                         .clickable { onSelect(i) }
-                        .padding(horizontal = 18.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                        .padding(vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(icon, label, tint = if (on) scheme.onPrimary else scheme.onSurfaceVariant)
-                    if (on) {
-                        Spacer(Modifier.width(8.dp))
-                        Text(label, color = scheme.onPrimary, style = MaterialTheme.typography.labelLarge)
-                    }
+                    Icon(icon, null, tint = tint)
+                    Text(label, color = tint, style = MaterialTheme.typography.labelLarge)
+                    Spacer(Modifier.height(3.dp))
+                    Box(Modifier.width(40.dp).height(3.dp).clip(shape).background(if (on) scheme.primary else Color.Transparent))
                 }
             }
         }

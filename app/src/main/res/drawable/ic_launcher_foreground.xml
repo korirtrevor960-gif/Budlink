@@ -7,20 +7,20 @@
         <!-- headband -->
         <path
             android:pathData="M33,62 C33,32 75,32 75,62"
-            android:strokeColor="#2A2623"
+            android:strokeColor="#F1E6DA"
             android:strokeWidth="5"
             android:strokeLineCap="round" />
         <!-- cups -->
         <path
-            android:fillColor="#2A2623"
+            android:fillColor="#F1E6DA"
             android:pathData="M26,62 a7,7 0 0 1 14,0 v14 a7,7 0 0 1 -14,0 z" />
         <path
-            android:fillColor="#2A2623"
+            android:fillColor="#F1E6DA"
             android:pathData="M68,62 a7,7 0 0 1 14,0 v14 a7,7 0 0 1 -14,0 z" />
         <!-- waveform -->
         <path
             android:pathData="M43,70 L46,70 L48,63 L50,77 L52,57 L54,83 L56,60 L58,75 L60,66 L62,70 L65,70"
-            android:strokeColor="#D15040"
+            android:strokeColor="#1F7BFF"
             android:strokeWidth="2.6"
             android:strokeLineCap="round"
             android:strokeLineJoin="round" />

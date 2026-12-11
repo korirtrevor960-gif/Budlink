@@ -60,7 +60,7 @@ fun EqScreen(
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(
-        modifier.blobs(scheme.secondaryContainer, scheme.primaryContainer, scheme.surfaceContainerLowest)
+        modifier
             .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -107,10 +107,15 @@ fun EqScreen(
         Text("Presets", style = MaterialTheme.typography.titleMedium)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(EqPresets.all.keys.toList()) { name ->
-                FilterChip(selected = state.preset == name, onClick = { onPreset(name) }, label = { Text(name) })
+                FilterChip(
+                    selected = state.preset == name,
+                    onClick = { onPreset(name) },
+                    label = { Text(name) },
+                    border = outline(),
+                )
             }
         }
-        OutlinedButton(onClick = { onPreset("Flat") }) { Text("Reset to flat") }
+        OutlinedButton(onClick = { onPreset("Flat") }, border = outline()) { Text("Reset to flat") }
         Spacer(Modifier.height(100.dp))
 
         Text(

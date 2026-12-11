@@ -1,5 +1,19 @@
 package com.budlink.app.ui
 
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.rounded.VolumeDown
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,7 +48,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
@@ -68,28 +81,22 @@ fun DevicesScreen(
     onRename: (Device, String) -> Unit,
     volume: VolumeUi,
     onVolume: (Int) -> Unit,
+    dark: Boolean,
+    onDark: (Boolean) -> Unit,
+    onNavigate: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var renaming by remember { mutableStateOf<Device?>(null) }
     val scheme = MaterialTheme.colorScheme
     val active = state.devices.firstOrNull { it.connected }
 
-    Box(modifier.fillMaxSize().blobs(scheme.secondaryContainer, scheme.primaryContainer, scheme.surfaceContainerLowest)) {
+    Box(modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize().padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = PaddingValues(top = 24.dp, bottom = 120.dp),
+            contentPadding = PaddingValues(top = 8.dp, bottom = 120.dp),
         ) {
-            item {
-                Column {
-                    Text("BudLink", style = MaterialTheme.typography.displaySmall)
-                    Text(
-                        "your earbuds, within reach",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = scheme.onSurfaceVariant,
-                    )
-                }
-            }
+            item { Header(dark, onDark, onNavigate) }
             when {
                 !granted -> item {
                     Notice(
@@ -142,8 +149,8 @@ fun DevicesScreen(
             onDismissRequest = { renaming = null },
             title = { Text("Name these earbuds") },
             text = { OutlinedTextField(name, { name = it }, singleLine = true) },
-            confirmButton = { TextButton(onClick = { onRename(device, name); renaming = null }) { Text("Save") } },
-            dismissButton = { TextButton(onClick = { renaming = null }) { Text("Cancel") } },
+            confirmButton = { TextButton(border = outline(), onClick = { onRename(device, name); renaming = null }) { Text("Save") } },
+            dismissButton = { TextButton(border = outline(), onClick = { renaming = null }) { Text("Cancel") } },
         )
     }
 }
@@ -152,64 +159,120 @@ fun DevicesScreen(
 fun AddDeviceButton(onClick: () -> Unit) {
     ExtendedFloatingActionButton(
         onClick = onClick,
-        containerColor = MaterialTheme.colorScheme.secondary,
-        contentColor = MaterialTheme.colorScheme.onSecondary,
+        modifier = Modifier.border(filledOutline(), RoundedCornerShape(26.dp)),
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
         shape = RoundedCornerShape(26.dp),
         icon = { Icon(Icons.Rounded.Add, null) },
         text = { Text("Add device") },
     )
 }
 
-/** The big picture at the top: headphones, with the live waveform when something is connected. */
+/** Menu button, light/dark switch and the app name. */
+@Composable
+private fun Header(dark: Boolean, onDark: (Boolean) -> Unit, onNavigate: (Int) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    var menu by remember { mutableStateOf(false) }
+    Column {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box {
+                OutlinedIconButton(onClick = { menu = true }, border = outline()) { Icon(Icons.Rounded.Menu, "Menu") }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    listOf("Equalizer" to 1, "Settings and about" to 2).forEach { (label, tab) ->
+                        DropdownMenuItem(text = { Text(label) }, onClick = { menu = false; onNavigate(tab) })
+                    }
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            Row(Modifier.border(outline(), CircleShape).padding(3.dp)) {
+                for ((isDark, icon) in listOf(false to Icons.Rounded.LightMode, true to Icons.Rounded.DarkMode)) {
+                    val on = dark == isDark
+                    Box(
+                        Modifier.size(width = 52.dp, height = 40.dp).clip(CircleShape)
+                            .background(if (on) scheme.surfaceContainerHighest else Color.Transparent)
+                            .clickable { onDark(isDark) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(icon, if (isDark) "Dark mode" else "Light mode", tint = if (on) scheme.primary else scheme.onSurface)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Headphones, null, Modifier.size(56.dp), tint = scheme.primary)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                buildAnnotatedString {
+                    append("Bud")
+                    withStyle(SpanStyle(color = scheme.primary)) { append("Link") }
+                },
+                style = MaterialTheme.typography.displaySmall,
+            )
+        }
+        Text("your earbuds, within reach", style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+/** The big picture at the top: headphones, with a wave that moves when something is connected. */
 @Composable
 private fun Hero(active: Device?) {
-    Card(
-        Modifier.fillMaxWidth(),
-        shape = CardShape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-    ) {
-        Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            HeadphoneArt(playing = active != null, modifier = Modifier.fillMaxWidth().height(170.dp))
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        HeroArt(playing = active != null, modifier = Modifier.fillMaxWidth(0.72f))
+        Spacer(Modifier.height(10.dp))
+        Text(
+            active?.name ?: "Nothing connected",
+            style = MaterialTheme.typography.headlineLarge,
+            textAlign = TextAlign.Center,
+        )
+        if (active != null) {
             Spacer(Modifier.height(8.dp))
-            Text(
-                active?.name ?: "Nothing connected",
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-            if (active != null) {
-                Spacer(Modifier.height(8.dp))
-                BatteryRow(active.battery)
-            } else {
-                Text("Connect a pair below to see its battery.", style = MaterialTheme.typography.bodyMedium)
-            }
+            BatteryRow(active.battery)
+        } else {
+            Text("Connect a pair below to see its battery.", style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun VolumeCard(volume: VolumeUi, onVolume: (Int) -> Unit) {
-    val percent = if (volume.max > 0) (volume.current * 100f / volume.max).roundToInt() else 0
+    val scheme = MaterialTheme.colorScheme
+    val max = volume.max.coerceAtLeast(1)
+    val percent = (volume.current * 100f / max).roundToInt()
     Card(
         Modifier.fillMaxWidth(),
         shape = CardShapeAlt,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainerHigh),
     ) {
-        Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Volume", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text("$percent%", style = MaterialTheme.typography.bodyMedium)
+                OutlinedIconButton(onClick = { onVolume(if (volume.current == 0) max / 2 else 0) }, border = outline()) {
+                    Icon(if (volume.current == 0) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp, "Mute")
+                }
+                Spacer(Modifier.width(14.dp))
+                Text("Volume", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text("$percent%", style = MaterialTheme.typography.titleLarge, color = scheme.primary)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { onVolume(if (volume.current == 0) volume.max / 2 else 0) }) {
-                    Icon(if (volume.current == 0) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp, "Mute")
+                OutlinedIconButton(onClick = { onVolume((volume.current - 1).coerceAtLeast(0)) }, border = outline()) {
+                    Icon(Icons.Rounded.VolumeDown, "Quieter")
                 }
                 Slider(
                     value = volume.current.toFloat(),
                     onValueChange = { onVolume(it.roundToInt()) },
-                    valueRange = 0f..volume.max.coerceAtLeast(1).toFloat(),
-                    steps = (volume.max - 1).coerceAtLeast(0),
-                    modifier = Modifier.weight(1f),
+                    valueRange = 0f..max.toFloat(),
+                    modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                    thumb = { Box(Modifier.size(26.dp).clip(CircleShape).background(scheme.primary)) },
+                    track = {
+                        Box(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape).background(scheme.surfaceVariant)) {
+                            Box(Modifier.fillMaxWidth(volume.current.toFloat() / max).height(10.dp).background(scheme.primary))
+                        }
+                    },
                 )
+                OutlinedIconButton(onClick = { onVolume((volume.current + 1).coerceAtMost(max)) }, border = outline()) {
+                    Icon(Icons.Rounded.VolumeUp, "Louder")
+                }
             }
         }
     }
@@ -233,7 +296,7 @@ private fun Notice(
             Text(title, style = MaterialTheme.typography.headlineSmall)
             Text(body, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(4.dp))
-            Button(onClick = onAction) { Text(action) }
+            Button(onClick = onAction, border = filledOutline()) { Text(action) }
         }
     }
 }
@@ -259,12 +322,12 @@ private fun DeviceCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(48.dp).clip(CircleShape)
-                        .background(if (device.connected) scheme.primary else scheme.secondaryContainer),
+                        .background(if (device.connected) scheme.primary else scheme.surfaceContainerLowest),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         Icons.Rounded.Headphones, null,
-                        tint = if (device.connected) scheme.onPrimary else scheme.onSecondaryContainer,
+                        tint = if (device.connected) scheme.onPrimary else scheme.primary,
                     )
                 }
                 Spacer(Modifier.width(14.dp))
@@ -275,17 +338,23 @@ private fun DeviceCard(
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
-                IconButton(onClick = onFavourite) {
+                OutlinedIconButton(onClick = onFavourite, border = outline()) {
                     Icon(
                         if (device.favourite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                         "Favourite",
                         tint = if (device.favourite) scheme.secondary else scheme.onSurfaceVariant,
                     )
                 }
-                IconButton(onClick = onRename) { Icon(Icons.Rounded.Edit, "Rename") }
+                Spacer(Modifier.width(8.dp))
+                OutlinedIconButton(onClick = onRename, border = outline()) { Icon(Icons.Rounded.Edit, "Rename") }
             }
             if (device.connected) BatteryRow(device.battery)
-            FilledTonalButton(onClick = onToggle, enabled = !device.busy, modifier = Modifier.fillMaxWidth()) {
+            FilledTonalButton(
+                onClick = onToggle,
+                enabled = !device.busy,
+                border = outline(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+            ) {
                 if (device.busy) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(8.dp))

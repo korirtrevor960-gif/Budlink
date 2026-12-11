@@ -1,5 +1,6 @@
 package com.budlink.app.widget
 
+import android.view.View
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -126,18 +127,21 @@ object WidgetUpdater {
             )
 
         views.setOnClickPendingIntent(R.id.w_root, openApp)
-        views.setOnClickPendingIntent(R.id.w_status, broadcast(3, WidgetActions.ACTION_REFRESH))
+        views.setOnClickPendingIntent(R.id.w_info, broadcast(3, WidgetActions.ACTION_REFRESH))
 
         // Title and status
         val (title, status) = when {
             !info.permission -> "BudLink" to "Open the app to allow access"
             !info.bluetoothOn -> "Bluetooth is off" to "Tap to open BudLink"
             info.name == null -> "No earbuds yet" to "Pair some in BudLink"
-            info.connected -> info.name to "Connected, tap to refresh"
+            info.connected -> info.name to "Connected"
             else -> info.name to "Not connected"
         }
         views.setTextViewText(R.id.w_name, title)
         views.setTextViewText(R.id.w_status, status)
+        // One row only: the battery takes the status line's place while connected.
+        views.setViewVisibility(R.id.w_status, if (info.connected) View.GONE else View.VISIBLE)
+        views.setViewVisibility(R.id.w_battery_row, if (info.connected) View.VISIBLE else View.GONE)
 
         // Battery segments, coloured like the in-app battery
         val segments = when {
@@ -159,7 +163,7 @@ object WidgetUpdater {
             when {
                 !info.connected -> ""
                 info.battery != null -> "${info.battery}%"
-                else -> "not reported"
+                else -> "?"
             },
         )
 
@@ -169,7 +173,7 @@ object WidgetUpdater {
         val verb = if (info.connected) "Disconnect" else "Connect"
         when {
             !canControl -> {
-                views.setTextViewText(R.id.w_btn_connect, "Open app")
+                views.setTextViewText(R.id.w_btn_connect, "Open")
                 views.setOnClickPendingIntent(R.id.w_btn_connect, openApp)
             }
             shizukuReady -> {
@@ -189,7 +193,7 @@ object WidgetUpdater {
         }
 
         // Equalizer button
-        views.setTextViewText(R.id.w_btn_eq, if (info.eqOn) "EQ on" else "EQ off")
+        views.setTextViewText(R.id.w_btn_eq, "EQ")
         views.setInt(
             R.id.w_btn_eq, "setBackgroundResource",
             if (info.eqOn) R.drawable.widget_btn_primary else R.drawable.widget_btn_secondary,

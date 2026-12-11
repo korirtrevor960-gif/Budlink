@@ -80,7 +80,7 @@ fun PairSheet(
                                         Text("Pairing")
                                     }
                                 } else {
-                                    Button(onClick = { onPair(item) }) { Text("Pair") }
+                                    Button(onClick = { onPair(item) }, border = filledOutline()) { Text("Pair") }
                                 }
                             },
                         )
@@ -89,6 +89,7 @@ fun PairSheet(
             }
             OutlinedButton(
                 onClick = if (state.scanning) onStop else onScan,
+                border = outline(),
                 modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
             ) { Text(if (state.scanning) "Stop scanning" else "Scan again") }
         }

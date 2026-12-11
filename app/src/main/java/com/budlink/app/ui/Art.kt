@@ -1,5 +1,11 @@
 package com.budlink.app.ui
 
+import com.budlink.app.R
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.Image
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -145,10 +151,66 @@ fun BatteryRow(percent: Int?, modifier: Modifier = Modifier) {
     }
 }
 
-/** Soft coloured circles behind a screen, for an organic, hand-cut look. */
-fun Modifier.blobs(pale: Color, deep: Color, cloud: Color): Modifier = this.drawBehind {
+/** Faint headphone pattern with two glowing blue curves, behind every screen. */
+fun Modifier.backdrop(ink: Color, glow: Color): Modifier = this.drawBehind {
     val w = size.width
-    drawCircle(pale.copy(alpha = 0.55f), radius = w * 0.45f, center = Offset(w * 1.0f, -w * 0.05f))
-    drawCircle(deep.copy(alpha = 0.35f), radius = w * 0.22f, center = Offset(-w * 0.05f, w * 0.55f))
-    drawCircle(cloud.copy(alpha = 0.30f), radius = w * 0.10f, center = Offset(w * 0.78f, w * 0.62f))
+    val h = size.height
+    val step = 92.dp.toPx()
+    val r = 8.dp.toPx()
+    val faint = ink.copy(alpha = 0.05f)
+    var row = 0
+    var y = step * 0.4f
+    while (y < h) {
+        var x = if (row % 2 == 0) step * 0.2f else step * 0.7f
+        while (x < w) {
+            drawArc(faint, 180f, 180f, false, Offset(x - r, y - r), Size(2 * r, 2 * r), style = Stroke(2.dp.toPx()))
+            for (side in listOf(-1f, 1f)) {
+                drawRoundRect(faint, Offset(x + side * r - r * 0.3f, y - r * 0.1f), Size(r * 0.6f, r), CornerRadius(r * 0.3f))
+            }
+            x += step
+        }
+        y += step * 0.75f
+        row++
+    }
+    val top = Path().apply {
+        moveTo(w * 0.66f, 0f)
+        cubicTo(w * 0.52f, h * 0.11f, w * 0.74f, h * 0.12f, w, h * 0.16f)
+    }
+    val bottom = Path().apply {
+        moveTo(0f, h * 0.91f)
+        cubicTo(w * 0.12f, h * 0.855f, w * 0.30f, h * 0.875f, w * 0.40f, h * 0.91f)
+    }
+    for (path in listOf(top, bottom)) {
+        drawPath(path, glow.copy(alpha = 0.07f), style = Stroke(22.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(path, glow.copy(alpha = 0.18f), style = Stroke(8.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(path, glow.copy(alpha = 0.9f), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
+    }
+}
+
+/** The big headphones, with a sound wave between the cups that moves while [playing]. */
+@Composable
+fun HeroArt(playing: Boolean, modifier: Modifier = Modifier) {
+    val wave = MaterialTheme.colorScheme.tertiary
+    val phase by rememberInfiniteTransition(label = "hero").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Restart),
+        label = "heroPhase",
+    )
+    Box(modifier.aspectRatio(484f / 363f)) {
+        Image(painterResource(R.drawable.hero_headphones), null, Modifier.fillMaxSize())
+        Canvas(Modifier.fillMaxSize()) {
+            val heights = floatArrayOf(.12f, .2f, .14f, .32f, .5f, .42f, .65f, 1f, .55f, .72f, .4f, .52f, .24f, .14f, .18f)
+            val left = size.width * 0.29f
+            val gap = size.width * 0.42f / (heights.size - 1)
+            val mid = size.height * 0.70f
+            heights.forEachIndexed { i, base ->
+                val beat = if (playing) 0.65f + 0.35f * sin(2.0 * PI * (phase + i * 0.17)).toFloat() else 1f
+                val half = size.height * 0.23f * base * beat
+                val x = left + gap * i
+                drawLine(wave.copy(alpha = 0.25f), Offset(x, mid - half), Offset(x, mid + half), gap * 0.9f, StrokeCap.Round)
+                drawLine(wave, Offset(x, mid - half), Offset(x, mid + half), gap * 0.42f, StrokeCap.Round)
+            }
+        }
+    }
 }
