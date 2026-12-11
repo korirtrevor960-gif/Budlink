@@ -36,7 +36,7 @@ fun SettingsScreen(
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(
-        modifier.blobs(scheme.secondaryContainer, scheme.primaryContainer, scheme.secondary)
+        modifier.blobs(scheme.secondaryContainer, scheme.primaryContainer, scheme.surfaceContainerLowest)
             .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {

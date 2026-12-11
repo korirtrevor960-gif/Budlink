@@ -1,9 +1,9 @@
 <resources>
-    <color name="widget_bg">#3A2F28</color>
-    <color name="widget_ink">#F6E9DC</color>
+    <color name="widget_bg">#1A364A</color>
+    <color name="widget_ink">#E3F2FB</color>
     <color name="widget_wave">#F08C7C</color>
-    <color name="widget_primary">#A5D08A</color>
-    <color name="widget_on_primary">#1E3A12</color>
-    <color name="widget_secondary">#4A3D34</color>
-    <color name="widget_seg_empty">#55463B</color>
+    <color name="widget_primary">#87CEEB</color>
+    <color name="widget_on_primary">#06324A</color>
+    <color name="widget_secondary">#214258</color>
+    <color name="widget_seg_empty">#2E4B5F</color>
 </resources>

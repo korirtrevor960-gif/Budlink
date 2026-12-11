@@ -15,73 +15,71 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** Warm "paper and fruit" palette, taken from the battery picture. */
+/** Sky blue palette. Sage, Leaf, Orange and Tomato are also the battery colours. */
 object Palette {
-    val Cream = Color(0xFFFFF6EC)
-    val Peach = Color(0xFFFDD9B5)
-    val PeachSoft = Color(0xFFFEE9D6)
-    val Ink = Color(0xFF2A2623)
+    val Sky = Color(0xFFBAE3F7)
+    val SkyDeep = Color(0xFF7FCBEE)
+    val Ink = Color(0xFF14283A)
     val Sage = Color(0xFF739664)
     val Leaf = Color(0xFFA5D08A)
     val Orange = Color(0xFFE08A3A)
     val Tomato = Color(0xFFD15040)
-    val EmptySegment = Color(0xFFFFEFE0)
 }
 
 private val Light = lightColorScheme(
-    primary = Color(0xFF5F8556),
+    primary = Color(0xFF14668F),
     onPrimary = Color.White,
-    primaryContainer = Palette.Leaf,
+    primaryContainer = Palette.SkyDeep,
     onPrimaryContainer = Palette.Ink,
     secondary = Color(0xFFC96F1F),
     onSecondary = Color.White,
-    secondaryContainer = Palette.Peach,
+    secondaryContainer = Color(0xFFD3EEFB),
     onSecondaryContainer = Palette.Ink,
     tertiary = Palette.Tomato,
     onTertiary = Color.White,
     tertiaryContainer = Color(0xFFFBD3CB),
     onTertiaryContainer = Palette.Ink,
-    background = Palette.Cream,
+    background = Palette.Sky,
     onBackground = Palette.Ink,
-    surface = Palette.Cream,
+    surface = Palette.Sky,
     onSurface = Palette.Ink,
-    surfaceVariant = Color(0xFFF3DFCB),
-    onSurfaceVariant = Color(0xFF5A4E45),
-    surfaceContainerLowest = Color(0xFFFFFBF6),
-    surfaceContainerLow = Color(0xFFFFF0E1),
-    surfaceContainer = Color(0xFFFEE9D6),
-    surfaceContainerHigh = Color(0xFFFDE2C9),
-    surfaceContainerHighest = Palette.Peach,
-    outline = Color(0xFF9B8B7E),
-    outlineVariant = Color(0xFFE6CDB4),
+    surfaceVariant = Color(0xFFCFE6F3),
+    onSurfaceVariant = Color(0xFF34495A),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF5FBFF),
+    surfaceContainer = Color(0xFFEEF8FE),
+    surfaceContainerHigh = Color(0xFFEBF7FD),
+    surfaceContainerHighest = Color(0xFFE3F4FC),
+    outline = Color(0xFF5F7A8C),
+    outlineVariant = Color(0xFFA9CFE3),
 )
 
 private val Dark = darkColorScheme(
-    primary = Palette.Leaf,
-    onPrimary = Color(0xFF1E3A12),
-    primaryContainer = Color(0xFF3F5A33),
-    onPrimaryContainer = Color(0xFFD8F0C6),
+    primary = Color(0xFF87CEEB),
+    onPrimary = Color(0xFF06324A),
+    primaryContainer = Color(0xFF1D5675),
+    onPrimaryContainer = Color(0xFFD3EEFB),
     secondary = Color(0xFFF0A862),
     onSecondary = Color(0xFF4A2A08),
-    secondaryContainer = Color(0xFF5A3E22),
-    onSecondaryContainer = Color(0xFFFDE2C9),
+    secondaryContainer = Color(0xFF1F4257),
+    onSecondaryContainer = Color(0xFFD3EEFB),
     tertiary = Color(0xFFF08C7C),
     onTertiary = Color(0xFF4A150D),
     tertiaryContainer = Color(0xFF6B2A20),
     onTertiaryContainer = Color(0xFFFBD3CB),
-    background = Color(0xFF1E1916),
-    onBackground = Color(0xFFF6E9DC),
-    surface = Color(0xFF1E1916),
-    onSurface = Color(0xFFF6E9DC),
-    surfaceVariant = Color(0xFF4F433A),
-    onSurfaceVariant = Color(0xFFD9C5B3),
-    surfaceContainerLowest = Color(0xFF17120F),
-    surfaceContainerLow = Color(0xFF241E1A),
-    surfaceContainer = Color(0xFF2A231F),
-    surfaceContainerHigh = Color(0xFF342B26),
-    surfaceContainerHighest = Color(0xFF3E342D),
-    outline = Color(0xFFA08F80),
-    outlineVariant = Color(0xFF4F433A),
+    background = Color(0xFF0D2130),
+    onBackground = Color(0xFFE3F2FB),
+    surface = Color(0xFF0D2130),
+    onSurface = Color(0xFFE3F2FB),
+    surfaceVariant = Color(0xFF2E4B5F),
+    onSurfaceVariant = Color(0xFFB4D0E0),
+    surfaceContainerLowest = Color(0xFF081824),
+    surfaceContainerLow = Color(0xFF122839),
+    surfaceContainer = Color(0xFF162F41),
+    surfaceContainerHigh = Color(0xFF1A364A),
+    surfaceContainerHighest = Color(0xFF214258),
+    outline = Color(0xFF7F9CAF),
+    outlineVariant = Color(0xFF2E4B5F),
 )
 
 private val Serif = FontFamily.Serif

@@ -74,7 +74,7 @@ fun DevicesScreen(
     val scheme = MaterialTheme.colorScheme
     val active = state.devices.firstOrNull { it.connected }
 
-    Box(modifier.fillMaxSize().blobs(scheme.secondaryContainer, scheme.primaryContainer, scheme.secondary)) {
+    Box(modifier.fillMaxSize().blobs(scheme.secondaryContainer, scheme.primaryContainer, scheme.surfaceContainerLowest)) {
         LazyColumn(
             Modifier.fillMaxSize().padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),

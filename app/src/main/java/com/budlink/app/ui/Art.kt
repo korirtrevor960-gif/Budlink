@@ -146,9 +146,9 @@ fun BatteryRow(percent: Int?, modifier: Modifier = Modifier) {
 }
 
 /** Soft coloured circles behind a screen, for an organic, hand-cut look. */
-fun Modifier.blobs(peach: Color, leaf: Color, orange: Color): Modifier = this.drawBehind {
+fun Modifier.blobs(pale: Color, deep: Color, cloud: Color): Modifier = this.drawBehind {
     val w = size.width
-    drawCircle(peach.copy(alpha = 0.55f), radius = w * 0.45f, center = Offset(w * 1.0f, -w * 0.05f))
-    drawCircle(leaf.copy(alpha = 0.35f), radius = w * 0.22f, center = Offset(-w * 0.05f, w * 0.55f))
-    drawCircle(orange.copy(alpha = 0.30f), radius = w * 0.10f, center = Offset(w * 0.78f, w * 0.62f))
+    drawCircle(pale.copy(alpha = 0.55f), radius = w * 0.45f, center = Offset(w * 1.0f, -w * 0.05f))
+    drawCircle(deep.copy(alpha = 0.35f), radius = w * 0.22f, center = Offset(-w * 0.05f, w * 0.55f))
+    drawCircle(cloud.copy(alpha = 0.30f), radius = w * 0.10f, center = Offset(w * 0.78f, w * 0.62f))
 }
