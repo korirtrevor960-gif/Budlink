@@ -2,15 +2,15 @@
 
 A simple Android home screen for your Bluetooth earbuds and headsets.
 
-## Features (0.7.0)
-- **Earbud popup**: when paired earbuds reach the phone, a card slides up with their name, battery and a connect button (needs "Display over other apps"; otherwise you get a notification)
+## Features (0.8.0)
+- **Earbud popup**: when paired earbuds reach the phone, a card asks if you want to connect to BudLink (an optional background listener makes it quicker) (needs "Display over other apps"; otherwise you get a notification)
 - Paired audio devices with live connection status, custom names and a favourite
 - **Pair new devices inside the app** (scan, tap, pair)
 - **Battery level** when the earbuds report it (many cheap ones do not)
 - **Equalizer**: 10 bands, presets, saved separately for each pair of earbuds
 - **Auto turn on Bluetooth** when you open the app
 - **One-tap connect and disconnect** with [Shizuku](https://shizuku.rikka.app/) (optional; without it BudLink opens Android's Bluetooth settings)
-- **Home screen widget**: connected earbuds, battery meter, connect/disconnect and EQ on/off buttons
+- **Home screen widget** (2 wide, 3 tall): connected earbuds, battery meter, connect/disconnect and EQ on/off buttons
 - **Volume slider** on the Devices screen, in step with the phone's volume buttons
 - Warm hand-made look with light and dark mode, a headphone-and-waveform icon and a four-segment battery meter
 - About page: BudLink is created by Trevor Kipruto

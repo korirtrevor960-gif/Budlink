@@ -17,8 +17,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Every CI build gets a higher number, so Android accepts it as an update.
-        versionCode = if (runNumber != null) 100 + runNumber else 7
-        versionName = "0.7.0"
+        versionCode = if (runNumber != null) 100 + runNumber else 8
+        versionName = "0.8.0"
     }
     signingConfigs {
         if (keystorePath != null && file(keystorePath).exists()) {

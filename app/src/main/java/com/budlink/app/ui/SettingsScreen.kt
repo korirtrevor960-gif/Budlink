@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.budlink.app.popup.Popup
+import com.budlink.app.popup.PopupService
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,7 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.budlink.app.shizuku.ShizukuBridge.Status
 
-const val APP_VERSION = "0.7.0"
+const val APP_VERSION = "0.8.0"
 
 @Composable
 fun SettingsScreen(
@@ -109,6 +110,7 @@ private fun PopupCard(onAskNotifications: () -> Unit) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
     var on by remember { mutableStateOf(Popup.enabled(context)) }
+    var instant by remember { mutableStateOf(Popup.instant(context)) }
     var allowed by remember { mutableStateOf(Popup.canPopUp(context)) }
     // Check again on return from Android's permission screen.
     LifecycleResumeEffect(Unit) {
@@ -132,6 +134,7 @@ private fun PopupCard(onAskNotifications: () -> Unit) {
                     onCheckedChange = {
                         on = it
                         Popup.setEnabled(context, it)
+                        PopupService.sync(context)
                         if (it) onAskNotifications()
                     },
                 )
@@ -155,6 +158,21 @@ private fun PopupCard(onAskNotifications: () -> Unit) {
                         },
                         border = filledOutline(),
                     ) { Text("Allow popup") }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Instant popup (keeps a small notification)",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = instant,
+                        onCheckedChange = {
+                            instant = it
+                            Popup.setInstant(context, it)
+                            PopupService.sync(context)
+                        },
+                    )
                 }
                 OutlinedButton(
                     onClick = { context.startActivity(Popup.intent(context, null)) },

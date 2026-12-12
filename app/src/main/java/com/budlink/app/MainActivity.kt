@@ -61,6 +61,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.budlink.app.eq.EqViewModel
 import com.budlink.app.popup.Popup
+import com.budlink.app.popup.PopupService
 import com.budlink.app.shizuku.ShizukuBridge
 import com.budlink.app.ui.AddDeviceButton
 import com.budlink.app.ui.BudLinkTheme
@@ -140,6 +141,7 @@ private fun App(
     LifecycleResumeEffect(Unit) {
         granted = Perms.granted(context)
         if (granted) vm.start()
+        PopupService.sync(context)
         vm.setActive(true)
         ShizukuBridge.update()
         volumeVm.refresh()

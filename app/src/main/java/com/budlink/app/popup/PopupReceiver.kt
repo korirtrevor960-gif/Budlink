@@ -32,13 +32,19 @@ object Popup {
         c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("enabled", on).apply()
     }
 
+    fun instant(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("instant", true)
+
+    fun setInstant(c: Context, on: Boolean) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("instant", on).apply()
+    }
+
     /** With "Display over other apps" allowed, Android lets BudLink open the popup from the background. */
     fun canPopUp(c: Context) = Settings.canDrawOverlays(c)
 
     fun intent(c: Context, address: String?): Intent =
         Intent(c, PopupActivity::class.java)
             .putExtra(PopupActivity.EXTRA_ADDRESS, address)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
 
     /** Used when the popup is not allowed: a heads-up notification that opens it on tap. */
     fun notify(c: Context, address: String, name: String) {
@@ -52,7 +58,7 @@ object Popup {
         val notification = Notification.Builder(c, CHANNEL)
             .setSmallIcon(R.drawable.ic_widget_headphones)
             .setContentTitle(name)
-            .setContentText("Tap to see battery and connection")
+            .setContentText("Tap to connect to BudLink")
             .setContentIntent(open)
             .setAutoCancel(true)
             .setTimeoutAfter(30_000)

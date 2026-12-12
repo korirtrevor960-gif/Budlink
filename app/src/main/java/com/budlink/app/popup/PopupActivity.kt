@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.budlink.app.BatteryStore
+import com.budlink.app.MainActivity
 import com.budlink.app.Perms
 import com.budlink.app.shizuku.ShizukuBridge
 import com.budlink.app.ui.BatteryRow
@@ -52,7 +53,9 @@ import com.budlink.app.ui.filledOutline
 import com.budlink.app.ui.outline
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** The card that slides up over whatever is on screen when earbuds are opened. */
 @SuppressLint("MissingPermission")
@@ -131,62 +134,61 @@ class PopupActivity : ComponentActivity() {
 
     @androidx.compose.runtime.Composable
     private fun Card() {
-        var name by remember { mutableStateOf("Your earbuds") }
+        // Filled in on the very first frame, so the card never appears empty.
+        var name by remember { mutableStateOf(device()?.let(::nameOf) ?: "Your earbuds") }
         var connected by remember { mutableStateOf(false) }
         var battery by remember { mutableStateOf<Int?>(null) }
-        // Android needs a few seconds after the first contact to finish connecting sound.
-        var settling by remember { mutableStateOf(true) }
-        var working by remember { mutableStateOf<Boolean?>(null) }
+        var working by remember { mutableStateOf(false) }
 
         LaunchedEffect(address) {
-            var ticks = 0
             while (true) {
                 device()?.let { d ->
-                    name = getSharedPreferences("devices", Context.MODE_PRIVATE)
-                        .getString("name_${d.address}", null) ?: d.name ?: d.address
+                    name = nameOf(d)
                     connected = isConnected(d)
                     battery = if (connected) batteryOf(d) else null
                 }
-                if (connected || ticks >= 8) settling = false
-                ticks++
-                delay(500)
+                delay(300)
             }
         }
 
         // Close by itself so it never stays in the way.
-        LaunchedEffect(address) {
-            delay(20_000)
-            finish()
+        LaunchedEffect(address, working) {
+            if (!working) {
+                delay(20_000)
+                finish()
+            }
         }
 
         LaunchedEffect(working) {
-            val connect = working ?: return@LaunchedEffect
-            val svc = ShizukuBridge.service
+            if (!working) return@LaunchedEffect
             val d = device()
-            if (svc != null && d != null) {
-                val results = withContext(Dispatchers.IO) {
-                    try {
-                        if (connect) svc.connectDevice(d.address) else svc.disconnectDevice(d.address)
-                    } catch (e: Exception) {
-                        intArrayOf(-1, -1)
-                    }
-                }
-                delay(1_500)
-                if (results.none { it == 1 }) {
-                    Toast.makeText(
-                        this@PopupActivity,
-                        if (connect) "Could not connect to $name." else "Could not disconnect $name.",
-                        Toast.LENGTH_LONG,
-                    ).show()
-                } else if (!connect) {
-                    finish()
-                }
-            } else {
-                // Without Shizuku, Android only allows this from its own Bluetooth screen.
-                startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
-                finish()
+            if (d == null || isConnected(d)) {
+                openBudLink()
+                return@LaunchedEffect
             }
-            working = null
+            // Shizuku's helper can still be starting when the popup has only just appeared.
+            val svc = if (ShizukuBridge.status.value == ShizukuBridge.Status.READY) {
+                withTimeoutOrNull(3_000) { ShizukuBridge.serviceReady.first { it } }?.let { ShizukuBridge.service }
+            } else null
+            if (svc == null) {
+                // Without Shizuku, Android only allows connecting from its own Bluetooth screen.
+                startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                finish()
+                return@LaunchedEffect
+            }
+            val results = withContext(Dispatchers.IO) {
+                try {
+                    svc.connectDevice(d.address)
+                } catch (e: Exception) {
+                    intArrayOf(-1, -1)
+                }
+            }
+            if (results.none { it == 1 }) {
+                Toast.makeText(this@PopupActivity, "Could not connect to $name.", Toast.LENGTH_LONG).show()
+                working = false
+            } else {
+                openBudLink()
+            }
         }
 
         val scheme = MaterialTheme.colorScheme
@@ -210,35 +212,37 @@ class PopupActivity : ComponentActivity() {
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(name, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
-                    HeroArt(playing = connected, modifier = Modifier.height(160.dp))
+                    HeroArt(playing = connected, modifier = Modifier.height(140.dp))
                     Text(
-                        when {
-                            working == true -> "Connecting…"
-                            working == false -> "Disconnecting…"
-                            connected -> "Connected"
-                            settling -> "Connecting…"
-                            else -> "Nearby, not connected"
-                        },
+                        if (working) "Connecting…" else "Do you want to connect to BudLink?",
                         style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
                     )
                     if (connected) BatteryRow(battery)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         OutlinedButton(
-                            onClick = { if (connected) working = false else finish() },
-                            enabled = working == null,
+                            onClick = { finish() },
                             border = outline(),
                             modifier = Modifier.weight(1f),
-                        ) { Text(if (connected) "Disconnect" else "Not now") }
+                        ) { Text("Not now") }
                         Button(
-                            onClick = { if (connected) finish() else working = true },
-                            enabled = working == null && (connected || !settling),
+                            onClick = { working = true },
+                            enabled = !working,
                             border = filledOutline(),
                             modifier = Modifier.weight(1f),
-                        ) { Text(if (connected) "Done" else "Connect") }
+                        ) { Text("Connect") }
                     }
                 }
             }
         }
+    }
+
+    private fun nameOf(d: BluetoothDevice): String =
+        getSharedPreferences("devices", Context.MODE_PRIVATE).getString("name_${d.address}", null) ?: d.name ?: d.address
+
+    private fun openBudLink() {
+        startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        finish()
     }
 
     companion object {
