@@ -1,3 +1,8 @@
 <resources>
     <style name="Theme.BudLink" parent="android:Theme.DeviceDefault.NoActionBar" />
+    <style name="Theme.BudLink.Popup">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
 </resources>

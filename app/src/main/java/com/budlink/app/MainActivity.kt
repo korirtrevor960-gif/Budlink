@@ -60,6 +60,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.budlink.app.eq.EqViewModel
+import com.budlink.app.popup.Popup
 import com.budlink.app.shizuku.ShizukuBridge
 import com.budlink.app.ui.AddDeviceButton
 import com.budlink.app.ui.BudLinkTheme
@@ -70,6 +71,16 @@ import com.budlink.app.ui.SettingsScreen
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    override fun onStart() {
+        super.onStart()
+        Popup.appOnScreen = true
+    }
+
+    override fun onStop() {
+        Popup.appOnScreen = false
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ShizukuBridge.init(this)
@@ -205,6 +216,9 @@ private fun App(
                 },
                 onGetShizuku = {
                     context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/download/")))
+                },
+                onAskNotifications = {
+                    if (Build.VERSION.SDK_INT >= 33) askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
                 },
                 modifier = body,
             )

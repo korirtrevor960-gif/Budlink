@@ -1,6 +1,17 @@
 package com.budlink.app.ui
 
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.budlink.app.popup.Popup
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.budlink.app.shizuku.ShizukuBridge.Status
 
-const val APP_VERSION = "0.6.0"
+const val APP_VERSION = "0.7.0"
 
 @Composable
 fun SettingsScreen(
@@ -32,6 +43,7 @@ fun SettingsScreen(
     onShizukuPermission: () -> Unit,
     onOpenShizukuApp: () -> Unit,
     onGetShizuku: () -> Unit,
+    onAskNotifications: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -85,8 +97,71 @@ fun SettingsScreen(
             }
         }
 
+        PopupCard(onAskNotifications)
+
         AboutCard()
         Spacer(Modifier.height(100.dp))
+    }
+}
+
+@Composable
+private fun PopupCard(onAskNotifications: () -> Unit) {
+    val context = LocalContext.current
+    val scheme = MaterialTheme.colorScheme
+    var on by remember { mutableStateOf(Popup.enabled(context)) }
+    var allowed by remember { mutableStateOf(Popup.canPopUp(context)) }
+    // Check again on return from Android's permission screen.
+    LifecycleResumeEffect(Unit) {
+        allowed = Popup.canPopUp(context)
+        onPauseOrDispose {}
+    }
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = CardShape,
+        colors = CardDefaults.cardColors(containerColor = scheme.surfaceContainerHigh),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Popup when earbuds are opened",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Switch(
+                    checked = on,
+                    onCheckedChange = {
+                        on = it
+                        Popup.setEnabled(context, it)
+                        if (it) onAskNotifications()
+                    },
+                )
+            }
+            if (on) {
+                Text(
+                    if (allowed) "Ready. A card slides up when paired earbuds reach your phone."
+                    else "Allow \"Display over other apps\" to get the card. Until then you only get a notification.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                if (!allowed) {
+                    Button(
+                        onClick = {
+                            onAskNotifications()
+                            context.startActivity(
+                                Intent(
+                                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                    Uri.parse("package:${context.packageName}"),
+                                )
+                            )
+                        },
+                        border = filledOutline(),
+                    ) { Text("Allow popup") }
+                }
+                OutlinedButton(
+                    onClick = { context.startActivity(Popup.intent(context, null)) },
+                    border = outline(),
+                ) { Text("Preview popup") }
+            }
+        }
     }
 }
 

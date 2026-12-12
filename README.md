@@ -2,7 +2,8 @@
 
 A simple Android home screen for your Bluetooth earbuds and headsets.
 
-## Features (0.6.0)
+## Features (0.7.0)
+- **Earbud popup**: when paired earbuds reach the phone, a card slides up with their name, battery and a connect button (needs "Display over other apps"; otherwise you get a notification)
 - Paired audio devices with live connection status, custom names and a favourite
 - **Pair new devices inside the app** (scan, tap, pair)
 - **Battery level** when the earbuds report it (many cheap ones do not)
